@@ -103,7 +103,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#3b82f6',
     href: '/1/index.html',
-    desktop: true,
   },
   {
     id: '2',
@@ -113,7 +112,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#6366f1',
     href: '/2/index.html',
-    desktop: true,
   },
   {
     id: '3',
@@ -123,7 +121,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#8b5cf6',
     href: '/3/index.html',
-    desktop: true,
   },
   {
     id: '4',
@@ -133,7 +130,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#14b8a6',
     href: '/4/index.html',
-    desktop: true,
   },
   {
     id: '5',
@@ -143,7 +139,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#0ea5e9',
     href: '/5/index.html',
-    desktop: false,
   },
   {
     id: '6',
@@ -153,7 +148,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#22c55e',
     href: '/6/index.html',
-    desktop: false,
   },
   {
     id: '7',
@@ -163,7 +157,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#84cc16',
     href: '/7/index.html',
-    desktop: false,
   },
   {
     id: '8',
@@ -173,7 +166,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#f59e0b',
     href: '/8/index.html',
-    desktop: true,
   },
   {
     id: '9',
@@ -183,7 +175,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#f97316',
     href: '/9/index.html',
-    desktop: false,
   },
   {
     id: '10',
@@ -193,7 +184,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#ef4444',
     href: '/10/index.html',
-    desktop: true,
   },
   {
     id: 'classic',
@@ -203,7 +193,6 @@ export const portfolioSites = [
     status: 'Live',
     accent: '#64748b',
     href: '/classic/index.html',
-    desktop: false,
   },
 ] as const
 

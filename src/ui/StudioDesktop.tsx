@@ -541,23 +541,21 @@ export function StudioDesktop({
       <div className="studio-wallpaper" aria-hidden />
 
       <div className="studio-desk-icons" aria-label="Portfolio sites">
-        {portfolioSites
-          .filter((site) => site.desktop)
-          .map((site, i) => (
-            <DesktopSiteIcon
-              key={site.id}
-              name={site.name}
-              glyph={site.id}
-              accent={site.accent}
-              delay={80 + i * 70}
-              onOpen={() => {
-                click()
-                setSiteFocus(site.id)
-                openPortfolioSite(site.href)
-                openApp('sites')
-              }}
-            />
-          ))}
+        {portfolioSites.map((site, i) => (
+          <DesktopSiteIcon
+            key={site.id}
+            name={site.name}
+            glyph={site.id === 'classic' ? 'C' : site.id}
+            accent={site.accent}
+            delay={80 + i * 50}
+            onOpen={() => {
+              click()
+              setSiteFocus(site.id)
+              openPortfolioSite(site.href)
+              openApp('sites')
+            }}
+          />
+        ))}
       </div>
 
       <header className="studio-menubar">
