@@ -174,11 +174,23 @@ function ProfileApp() {
   )
 }
 
-function SitesApp({ highlightId }: { highlightId: string | null }) {
+function openPortfolioSite(href: string) {
+  window.open(href, '_blank', 'noopener,noreferrer')
+}
+
+function SitesApp({
+  highlightId,
+  onOpenSite,
+}: {
+  highlightId: string | null
+  onOpenSite: (href: string) => void
+}) {
   return (
     <div className="studio-app">
       <h2>Portfolio Sites</h2>
-      <p className="studio-muted">Shortcuts from the homescreen. Full case studies will land here later.</p>
+      <p className="studio-muted">
+        Your previous GitHub Pages projects — click Open to visit each site.
+      </p>
       <div className="studio-sites-grid">
         {portfolioSites.map((site) => (
           <div
@@ -187,13 +199,21 @@ function SitesApp({ highlightId }: { highlightId: string | null }) {
             style={{ ['--site-accent' as string]: site.accent }}
           >
             <div className="studio-site-mark" aria-hidden>
-              {site.name.slice(0, 1)}
+              {site.id === 'classic' ? 'C' : site.id}
             </div>
             <div className="studio-site-meta">
               <strong>{site.name}</strong>
               <em>{site.year}</em>
               <span>{site.tagline}</span>
               <span className="studio-site-status">{site.status}</span>
+              <button
+                type="button"
+                className="studio-btn"
+                style={{ marginTop: 6, width: 'fit-content' }}
+                onClick={() => onOpenSite(site.href)}
+              >
+                Open
+              </button>
             </div>
           </div>
         ))}
@@ -204,11 +224,13 @@ function SitesApp({ highlightId }: { highlightId: string | null }) {
 
 function DesktopSiteIcon({
   name,
+  glyph,
   accent,
   delay,
   onOpen,
 }: {
   name: string
+  glyph: string
   accent: string
   delay: number
   onOpen: () => void
@@ -219,13 +241,12 @@ function DesktopSiteIcon({
       className="studio-desk-icon"
       style={{ animationDelay: `${delay}ms`, ['--accent' as string]: accent }}
       onClick={onOpen}
-      title={`${name} — placeholder`}
+      title={name}
     >
       <span className="studio-desk-icon-art" aria-hidden>
-        {name.slice(0, 1)}
+        {glyph}
       </span>
       <span className="studio-desk-icon-label">{name}</span>
-      <span className="studio-desk-icon-badge">Soon</span>
     </button>
   )
 }
@@ -520,18 +541,23 @@ export function StudioDesktop({
       <div className="studio-wallpaper" aria-hidden />
 
       <div className="studio-desk-icons" aria-label="Portfolio sites">
-        {portfolioSites.map((site, i) => (
-          <DesktopSiteIcon
-            key={site.id}
-            name={site.name}
-            accent={site.accent}
-            delay={80 + i * 70}
-            onOpen={() => {
-              setSiteFocus(site.id)
-              openApp('sites')
-            }}
-          />
-        ))}
+        {portfolioSites
+          .filter((site) => site.desktop)
+          .map((site, i) => (
+            <DesktopSiteIcon
+              key={site.id}
+              name={site.name}
+              glyph={site.id}
+              accent={site.accent}
+              delay={80 + i * 70}
+              onOpen={() => {
+                click()
+                setSiteFocus(site.id)
+                openPortfolioSite(site.href)
+                openApp('sites')
+              }}
+            />
+          ))}
       </div>
 
       <header className="studio-menubar">
@@ -613,7 +639,15 @@ export function StudioDesktop({
           {id === 'music' && <MusicApp stereo={stereo} onClick={click} />}
           {id === 'trash' && <TrashApp />}
           {id === 'mail' && <MailApp onClick={click} />}
-          {id === 'sites' && <SitesApp highlightId={siteFocus} />}
+          {id === 'sites' && (
+            <SitesApp
+              highlightId={siteFocus}
+              onOpenSite={(href) => {
+                click()
+                openPortfolioSite(href)
+              }}
+            />
+          )}
         </WindowChrome>
       ))}
 

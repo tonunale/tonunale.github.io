@@ -1588,12 +1588,14 @@ button {
 .studio-desk-icons {
   position: absolute;
   top: 44px;
-  left: 18px;
+  left: 14px;
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(2, minmax(72px, 1fr));
-  gap: 14px 10px;
-  max-width: 180px;
+  grid-template-columns: repeat(2, minmax(68px, 1fr));
+  gap: 10px 8px;
+  max-width: 168px;
+  max-height: calc(100% - 120px);
+  overflow: auto;
 }
 
 .studio-desk-icon {
