@@ -8,39 +8,63 @@ window.profile = {
   ],
   projects: [
     {
-      title: "AgriCulture",
-      medium: "React · CSCI 3054",
-      description: "What connects a crop to the food on your plate? Explore staple crops and regional cuisines across Africa, the Americas, Asia, and Europe.",
+      group: "Projects", number: 6, title: "AgriCulture",
+      description: "Explore staple crops and regional cuisines across four continents in the React edition of AgriCulture.",
       url: "/10/index.html"
     },
     {
-      title: "Interactive Desk",
-      medium: "React Three Fiber · 3D portfolio",
-      description: "Step up to a virtual desk, turn on the computer, and open the desktop icons to explore my coursework. The room changes with the time of day.",
-      url: "/desk/"
+      group: "Projects", number: 5, title: "AgriCulture with Firebase",
+      description: "This version uses Firebase to sign in and access crop profiles and research notes.",
+      url: "/7/index.html"
     },
     {
-      title: "Tic Tac Toe",
-      medium: "Browser game · CSCI 3054",
-      description: "A playable browser version of the classic three-in-a-row game.",
+      group: "Projects", number: 4, title: "Interactive Crop Explorer",
+      description: "Choose a region to explore its crops and compare yields.",
+      url: "/6/index.html"
+    },
+    {
+      group: "Projects", number: 3, title: "Food Is Culture",
+      description: "The first AgriCulture atlas pairs regional food traditions with profiles of the crops behind them.",
+      url: "/4/index.html"
+    },
+    {
+      group: "Projects", number: 2, title: "Crop Explorer Proposal",
+      description: "Read the original proposal for the Global Crop & Culinary Explorer that became AgriCulture.",
+      url: "/3/index.html"
+    },
+    {
+      group: "Projects", number: 1, title: "Batman Poster",
+      description: "A character poster that pairs a portrait of Batman with a list of his defining traits.",
+      url: "/1/index.html"
+    },
+    {
+      group: "Activities", number: 7, title: "React Router Demo",
+      description: "Switch between the home, about, products and contact pages with React Router.",
+      url: "/9/index.html"
+    },
+    {
+      group: "Activities", number: 6, title: "Tic Tac Toe",
+      description: "Play a round of the classic three-in-a-row game in your browser.",
       url: "/8/index.html"
     },
     {
-      title: "Ski Adventures",
-      medium: "Interactive guide · CSCI 3054",
-      description: "Explore alpine skiing, from trail ratings to technique. Use the Change button to switch the guide’s visual theme.",
+      group: "Activities", number: 4, title: "Ski Adventures",
+      description: "Explore trail ratings and skiing technique. Use the Change button to switch the guide’s theme.",
       url: "/5/index.html"
     },
     {
-      title: "Coursework Archive",
-      medium: "Computer science · CSCI 3054",
-      description: "Browse all ten projects and activities, including the early proposal and later versions of AgriCulture.",
-      url: "/classic/index.html#work"
+      group: "Activities", number: 2, title: "Ole Miss CSS Layout",
+      description: "A CSS exercise in page layout and navigation using University of Mississippi branding.",
+      url: "/2/index.html"
     },
     {
-      title: "After Dark",
-      medium: "Interactive portfolio",
-      description: "The rain falls in five layers, each moving at a different speed. Hide the menu for a closer look at the storm.",
+      group: "Portfolios", title: "Interactive Desk",
+      description: "Turn on the computer and open the desktop icons in a 3D room that changes with the time of day.",
+      url: "/desk/"
+    },
+    {
+      group: "Portfolios", title: "After Dark",
+      description: "Hide the menu to watch the rain. Choose Return to My Work or press Esc to come back.",
       scene: true
     }
   ],

@@ -199,7 +199,7 @@ function SitesApp({
             style={{ ['--site-accent' as string]: site.accent }}
           >
             <div className="studio-site-mark" aria-hidden>
-              {site.id === 'classic' ? 'C' : site.id}
+              {site.id === 'work' ? 'W' : site.id}
             </div>
             <div className="studio-site-meta">
               <strong>{site.name}</strong>
@@ -545,7 +545,7 @@ export function StudioDesktop({
           <DesktopSiteIcon
             key={site.id}
             name={site.name}
-            glyph={site.id === 'classic' ? 'C' : site.id}
+            glyph={site.id === 'work' ? 'W' : site.id}
             accent={site.accent}
             delay={80 + i * 50}
             onOpen={() => {

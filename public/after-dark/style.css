@@ -135,7 +135,82 @@ output{min-width:3.3em;text-align:right;font-size:.83em}
 @media (min-height:621px) and (max-height:760px){.page{mask-image:linear-gradient(0deg,transparent 0% 9%,#000 15%);scroll-padding-bottom:16vh}}
 @media (hover:hover){.setting:hover{cursor:pointer}}
 
-.position{color:var(--fine);font-size:1rem;white-space:nowrap}
-body[data-screen=work] .actions{column-gap:clamp(.8rem,1.6vw,1.5rem)}
-body[data-screen=work] .tertiary{min-height:36px;display:inline-flex;align-items:center}
-@media(max-width:420px){body[data-screen=work] .tertiary{font-size:1.03rem}body[data-screen=work] .actions{row-gap:4px}}
+/* The numbered rows retain the original CSCI 3054 assignment numbers. */
+body[data-screen=work] .page{
+  padding-top:clamp(1.8rem,6svh,6.5rem);
+  padding-bottom:max(6.5rem,15svh);
+  scroll-padding-bottom:max(6.5rem,15svh);
+  background:linear-gradient(90deg,#040a0cef 0%,#040a0cd9 36%,#040a0cbb 69%,#040a0c1a 98%);
+  mask-image:linear-gradient(0deg,transparent 0 var(--footer),black calc(var(--footer) + 4rem));
+}
+body[data-screen=work] .inside{width:min(100%,clamp(46rem,68vw,66rem))}
+body[data-screen=work] h2{margin-bottom:clamp(1.1rem,2.8svh,2.2rem)}
+.work-list{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:clamp(.7rem,1.8svh,1.4rem) clamp(2rem,4vw,5rem);
+  margin-inline:calc(-1 * var(--indent));
+}
+.work-group{display:flex;flex-direction:column;min-width:0}
+.work-group:first-child{grid-row:span 2}
+.work-group h3{
+  font-size:clamp(1.35rem,1.8vw,2rem);
+  margin:0 var(--indent) .24em;
+  padding-bottom:.28em;
+  border-bottom:1px solid #7ed6b064;
+  color:#afe7ce;
+}
+.work-item{
+  display:flex;align-items:center;flex:1;gap:.85em;
+  padding:.36em var(--indent);
+  width:100%;min-height:clamp(2.65rem,5.4svh,3.9rem);
+  font-size:clamp(1.12rem,1.47vw,1.6rem);line-height:1.17;
+  color:#85dcb9;text-shadow:1px 2px 3px #000;
+}
+.work-number{font-size:.8em;color:#88b8a7;min-width:1.45em}
+.work-title{flex:1}
+.work-item:after{
+  content:"";width:.67em;height:.67em;flex:none;background:currentColor;
+  clip-path:polygon(29% 0,100% 0,100% 71%,80% 71%,80% 35%,15% 100%,0 85%,65% 20%,29% 20%);
+  opacity:.76;
+}
+.scene-item:after{clip-path:polygon(12% 0,35% 0,35% 14%,58% 14%,58% 29%,81% 29%,81% 43%,100% 43%,100% 57%,81% 57%,81% 71%,58% 71%,58% 86%,35% 86%,35% 100%,12% 100%)}
+.work-item.selected{background:var(--bar);color:var(--ink);text-shadow:none}
+.work-item.selected .work-number{color:#103c2d}
+.work-item:focus-visible{outline-offset:1px}
+.page .work-detail{
+  font:400 clamp(1rem,1.14vw,1.3rem)/1.5 system-ui,sans-serif;
+  margin:clamp(1rem,2.9svh,2.6rem) 0 0;
+  max-width:68ch;min-height:3em;color:#d1e1db;
+}
+body[data-screen=work] .back{margin-top:.4em}
+@media(max-width:850px){
+  body[data-screen=work] .page{
+    padding-top:clamp(1.25rem,4svh,3rem);
+    padding-bottom:calc(max(var(--footer),env(safe-area-inset-bottom)) + 2.75rem);
+    background:linear-gradient(90deg,#040a0cde,#040a0caa 77%,#040a0c60);
+    overflow:hidden;mask-image:none;
+  }
+  body[data-screen=work] .page .inside{
+    width:min(100%,32rem);height:100%;
+    display:flex;flex-direction:column;animation:none;
+  }
+  body[data-screen=work] #pageContent{
+    --gutter:calc(var(--indent) + 4px);
+    margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter) 2rem;
+    overflow:auto;scroll-padding-block:4px 2rem;
+    scrollbar-width:thin;scrollbar-color:#4d8573 transparent;
+    mask-image:linear-gradient(0deg,transparent,#000 1.8rem);
+  }
+  .work-list{display:flex;flex-direction:column;gap:1.25rem}
+  .work-group h3{font-size:1.45rem}
+  .work-item{min-height:2.82rem;font-size:clamp(1.04rem,4.5vw,1.35rem);gap:.6em}
+  .page .work-detail{display:none}
+  body[data-screen=work] .legend{display:none}
+  body[data-screen=work] footer{justify-content:flex-end}
+  body[data-screen=work] .back{
+    position:fixed;left:var(--left);margin:0;min-height:44px;
+    bottom:calc(max(var(--footer),env(safe-area-inset-bottom)) - 10px);
+    font-size:1.05rem;text-shadow:1px 2px 4px #000;
+  }
+}

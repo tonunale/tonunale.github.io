@@ -186,13 +186,13 @@ export const portfolioSites = [
     href: '/10/index.html',
   },
   {
-    id: 'classic',
-    name: 'Classic Index',
-    year: 'Archive',
-    tagline: 'Previous portfolio landing page',
+    id: 'work',
+    name: 'My Work',
+    year: 'Portfolio',
+    tagline: 'Projects and activities on TONPORT.me',
     status: 'Live',
     accent: '#64748b',
-    href: '/classic/index.html',
+    href: '/#work',
   },
 ] as const
 
