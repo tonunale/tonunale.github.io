@@ -14,14 +14,16 @@
     viewedItem=item;
     const inDesk=item?.url==='/desk/';
     $('footer').hidden=inDesk;
-    if(inDesk)audio.pause();
+    if(inDesk){audio.pause();ambience.pause();}
     else if(leavingDesk && started && options.music)play();
   }
+  const tracks={'After Dark':'after-dark.wav','Lanterns':'lantern.wav','Drift':'drift.wav'};
+  const ambience=$('#ambience');
   const optionsKey='after-dark:preferences:1';
-  const defaults = () => ({volume:45, music:true, rain:!weather.media.matches, lightning:!weather.media.matches});
+  const defaults = () => ({volume:45, music:true, sky:"Rain", time:"Auto", track:"After Dark", rainVolume:20});
   let options=defaults();
   try { Object.assign(options,JSON.parse(localStorage.getItem(optionsKey)||'{}')); } catch {}
-  if(weather.media.matches){options.rain=false;options.lightning=false;}
+
   let resumeUrl=profile.resume;
   if(resumeUrl?.startsWith('data:application/pdf;base64,')){
     const bytes=Uint8Array.from(atob(resumeUrl.split(',')[1]),c=>c.charCodeAt(0));
@@ -62,6 +64,9 @@
   }
   function play(){
     started=true;
+    const src='/after-dark/assets/'+tracks[options.track];
+    if(audio.getAttribute('src')!==src)audio.src=src;
+    rainSound();
     audio.volume=options.volume/100;
     if(options.music && options.volume>0) {
       const attempt=audio.play();
@@ -80,6 +85,7 @@
   }
   sound.addEventListener('click',toggleMusic);
   function startOnce(event){
+    if(event.target.closest?.('.recruit'))return;
     if(started||viewedItem?.url==='/desk/'||sound.contains(event.target)||event.target.closest?.('#musicToggle'))return;
     if(event.type==='keydown'&&!['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
     play();
@@ -87,19 +93,9 @@
   document.addEventListener('click',startOnce,true);
   document.addEventListener('keydown',startOnce,true);
   document.addEventListener('visibilitychange',()=>{
+    rainSound();
     if(document.hidden) {resumeAudio=!audio.paused;audio.pause();}
     else if(resumeAudio){resumeAudio=false;play();}
-  });
-  function affectWeather(){
-    weather.set(screen!=='project'&&options.rain,screen!=='project'&&options.lightning);
-    for(const key of ['rain','lightning']){
-      const el=document.getElementById(key+'Toggle');if(!el)continue;
-      el.setAttribute('aria-pressed',String(options[key]));
-      el.querySelector('span:last-child').textContent=options[key]?'On':'Off';
-    }
-  }
-  weather.media.addEventListener('change',e=>{
-    if(e.matches){ options.rain=false;options.lightning=false;affectWeather(); }
   });
   function select(index,focus=false){
     active=(index+choices.length)%choices.length;
@@ -125,7 +121,7 @@
       }
       const group=groups.get(item.group);
       const row=item.scene
-        ? button('',()=>openScreen('scene'),'work-item scene-item',group)
+        ? button('',()=>wallpaper('work'),'work-item scene-item',group)
         : link('',workRoute(item),'work-item',group);
       if(item.number){
         const number=node('span',String(item.number).padStart(2,'0'),'work-number',row);
@@ -145,6 +141,10 @@
     }
   }
   function openProject(item){
+    if(item.number){
+      mark('p'+item.number);mark('scout');
+      if([2,3,4,5,6].every(n=>progress['p'+n]))mark('scholar');
+    }
     setViewedItem(item);
     screen='project';
     document.body.dataset.screen=screen;
@@ -214,32 +214,121 @@
       for(const item of profile.links)link(item.title,item.url,profile.email?'tertiary':'action',group);
     } else if(!profile.email) node('p','I haven’t added a public contact address yet.');
   }
+  const badges={scout:'Trailblazer',scholar:'Full collection',winter:'First snowfall',night:'Night watch',secret:'Moon garden',roots:'Deep roots'};
+  let progress={};
+  try{progress=JSON.parse(localStorage.getItem('tonport:discoveries'))||{};}catch{}
+  function mark(key){
+    if(progress[key])return;
+    progress[key]=true;
+    try{localStorage.setItem('tonport:discoveries',JSON.stringify(progress));}catch{}
+    const journal=$('.journal');
+    if(journal)fillJournal(journal);
+    if(badges[key])notice('✦ Achievement unlocked · '+badges[key]);
+  }
+  function timeLight(){
+    const hour=new Date().getHours();
+    document.body.dataset.light=options.time==='Auto'?
+      (hour<6||hour>=20?'Night':hour<8?'Dawn':hour<17?'Day':'Dusk'):options.time;
+  }
+  setInterval(timeLight,60000);
+  const wet=()=>['Rain','Thunderstorm'].includes(options.sky);
+  function rainSound(){
+    ambience.volume=options.rainVolume/100;
+    if(started&&wet()&&options.rainVolume&&!document.hidden&&viewedItem?.url!=='/desk/'){
+      if(ambience.paused)ambience.play().catch(()=>{});
+    }else ambience.pause();
+  }
+  function affectWeather(){
+    timeLight();
+    document.body.dataset.sky=options.sky;
+    const animate=screen!=='project'&&!weather.media.matches;
+    weather.set(animate&&wet(),animate&&options.sky==='Thunderstorm',animate&&options.sky==='Snow');
+    rainSound();
+  }
+  weather.media.addEventListener('change',affectWeather);
+  function renderSkills(){
+    const tree=node('div',null,'tree');
+    const info=node('div',null,'skill-info');
+    const skills=[
+      ['JavaScript','I use JavaScript to filter crop data and update comparisons as visitors choose a region.',4],
+      ['HTML & CSS','I built a responsive atlas with linked regions, crop profiles and keyboard navigation.',3],
+      ['React','I organized the culinary atlas into reusable components and routes.',6],
+      ['TypeScript','I model the desktop’s windows, audio controls and computer states with TypeScript.',0],
+      ['Canvas','I draw the portfolio’s moving rain and snow on a canvas.',-1],
+      ['Firebase','I use Firebase Authentication and Firestore to manage access and crop data.',5],
+      ['Three.js','I built the desk scene with React Three Fiber, lighting and interactive 3D objects.',0]
+    ];
+    const seen=new Set();
+    function learn(i){
+      seen.add(i);if(seen.size===skills.length)mark('roots');
+      const [title,text,id]=skills[i];
+      tree.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      info.replaceChildren();node('h3',title,null,info);node('p',text,null,info);
+      if(id===-1)button('View the scene',()=>wallpaper('skills'),'tertiary',info);
+      else link(id?'View project':'Explore the desk',id?'#work/project-'+id:'#work/desk','tertiary',info);
+    }
+    skills.forEach(([title],i)=>button(title,()=>learn(i),'skill',tree));learn(0);
+  }
+  let sceneOrigin='work';
+  function wallpaper(origin){
+    sceneOrigin=origin;returnButton.textContent=origin==='work'?'Back to My Work':'Back to '+(origin==='settings'?'Settings':'Skill Tree');
+    openScreen('scene');mark('night');
+  }
   function renderSettings(){
     const group=node('div',null,'options');
-    function toggle(key,label,fn){
-      const el=button('',fn,'setting',group);el.id=key+'Toggle';
-      node('span',label,null,el);node('span','',null,el);
+    function pick(label,key,values){
+      const row=node('label',null,'setting',group);
+      node('span',label,null,row);
+      const field=node('select',null,null,row);field.setAttribute('aria-label',label);
+      for(const value of values)node('option',value,null,field);
+      field.value=options[key];
+      field.onchange=()=>{
+        options[key]=field.value;
+        if(key==='track'){options.music=true;play();}
+        if(key==='sky'&&field.value==='Snow')mark('winter');
+        affectWeather();save();updateSound();
+      };
     }
-    toggle('music','Music',toggleMusic);
-    const row=node('label',null,'setting',group);
-    node('span','Volume',null,row);row.htmlFor='volume';
-    const holder=node('div',null,'volume',row);
-    const range=node('input',null,null,holder);
-    range.type='range';range.id='volume';range.min=0;range.max=100;range.step=5;
-    range.setAttribute('aria-label','Music volume');
-    const value=node('output',null,null,holder);value.setAttribute('for','volume');
-    range.addEventListener('input',()=>{options.volume=Number(range.value);options.music=options.volume>0;play();save();});
-    for(const [key,label] of [['rain','Rain'],['lightning','Lightning']]){
-      toggle(key,label,()=>{options[key]=!options[key];affectWeather();save();});
+    function slider(label,key,id){
+      const row=node('label',null,'setting',group);
+      node('span',label,null,row);
+      const holder=node('div',null,'volume',row);
+      const range=node('input',null,null,holder);
+      Object.assign(range,{type:'range',id,min:0,max:100,step:5,value:options[key]});
+      range.setAttribute('aria-label',label);
+      const value=node('output',range.value+'%',null,holder);value.htmlFor.value=id;
+      range.oninput=()=>{
+        options[key]=Number(range.value);value.textContent=range.value+'%';
+        if(id==='volume'){options.music=options.volume>0;play();}else {started=true;rainSound();}
+        save();
+      };
     }
+    pick('Weather','sky',['Rain','Thunderstorm','Fog','Snow','Clear']);
+    pick('Time of day','time',['Auto','Dawn','Day','Dusk','Night']);
+    pick('Soundtrack','track',Object.keys(tracks));
+    const toggle=button('',toggleMusic,'setting',group);toggle.id='musicToggle';
+    node('span','Music',null,toggle);node('span','',null,toggle);
+    slider('Music volume','volume','volume');slider('Rain volume','rainVolume','rain-volume');
     const actions=node('div',null,'actions');
-    button('Restore defaults',()=>{options=defaults();save();affectWeather();play();notice('Defaults restored.');},'tertiary',actions);
+    button('Live wallpaper',()=>wallpaper('settings'),'action',actions);
+    button('Restore defaults',()=>{options=defaults();save();openScreen('settings');affectWeather();play();notice('Defaults restored.');},'tertiary',actions);
+    const log=node('details',null,'journal');
+    fillJournal(log);
     affectWeather();updateSound();
   }
+  function fillJournal(log){
+    log.replaceChildren();
+    node('summary','Discoveries · '+Object.keys(badges).filter(k=>progress[k]).length+' / 6',null,log);
+    for(const [key,name] of Object.entries(badges))node('div',progress[key]?'✦ '+name:'◇  ???',null,log);
+    node('small','Try tapping the title three times.',null,log);
+  }
+  let taps=0,lastTap=0,secret='';
+  function bloom(){document.body.classList.toggle('moon');mark('secret');}
+  $('h1').onclick=()=>{const now=Date.now();taps=now-lastTap<700?taps+1:1;lastTap=now;if(taps===3){taps=0;bloom();}};
   function showSceneTools(){
     document.body.classList.remove('quiet');
     clearTimeout(hideTimer);
-    if(screen==='scene')hideTimer=setTimeout(()=>document.body.classList.add('quiet'),3400);
+    if(screen==='scene')hideTimer=setTimeout(()=>document.body.classList.add('quiet'),3100);
   }
   function openScreen(next,keyboard=false){
     const fromScene=screen==='scene',previous=viewedItem;
@@ -265,7 +354,7 @@
     if(homeVisible){select(active,keyboard);return;}
     if(sceneVisible){if(document.activeElement!==document.body)document.activeElement.blur();return;}
     heading.textContent=choices[active].textContent;
-    const render={work:renderWork,about:renderAbout,resume:renderResume,contact:renderContact,settings:renderSettings};
+    const render={work:renderWork,skills:renderSkills,about:renderAbout,resume:renderResume,contact:renderContact,settings:renderSettings};
     render[screen]();page.scrollTop=0;
     if(previous && screen==='work')content.querySelector('a[href="'+workRoute(previous)+'"]').focus();
     else if(fromScene && screen==='work')content.querySelector('.scene-item').focus();
@@ -273,15 +362,22 @@
   }
   function goBack(){
     if(screen==='home')return;
-    openScreen(screen==='scene'||screen==='project'?'work':'home',true);
+    openScreen(screen==='scene'?sceneOrigin:screen==='project'?'work':'home',true);
   }
   projectBack.addEventListener('click',goBack);
   returnButton.addEventListener('click',goBack);back.addEventListener('click',goBack);
   document.addEventListener('pointermove',()=>{if(screen==='scene')showSceneTools();});
   document.addEventListener('pointerdown',()=>{if(screen==='scene')showSceneTools();});
+  document.addEventListener('visibilitychange',timeLight);
   document.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey)return;
     const key=event.key;
+    if(event.target.matches('select,input,summary')&&key!=='Escape')return;
+    if(screen==='scene'&&key==='Tab')showSceneTools();
+    if(event.target.closest?.('.recruit'))return;
+    if(screen==='home'&&key.length===1){
+      secret=(secret+key.toLowerCase()).slice(-4);if(secret==='star'){document.body.classList.toggle('stars');notice('✦ Starlight');}
+    }
     if(key==='Escape'){event.preventDefault();goBack();return;}
     if(screen==='work' && (key==='ArrowRight'||key==='ArrowLeft')){
       const rows=Array.from(content.querySelectorAll('.work-item'));
@@ -306,7 +402,7 @@
         event.preventDefault();if(!event.repeat)choices[active].click();
       }
     }else{
-      const controls=Array.from(page.querySelectorAll('button,a,input'));
+      const controls=Array.from(page.querySelectorAll('button,a,input,select,summary'));
       if(up||down){
         event.preventDefault();
         const focused=screen==='work' && document.activeElement?.classList.contains('work-item')

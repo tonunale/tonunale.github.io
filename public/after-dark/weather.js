@@ -4,6 +4,7 @@
   const context = canvas.getContext('2d', {alpha:true});
   const light = document.querySelector('#flash');
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let snow=false;
   let enabled = !media.matches, lightning = !media.matches;
   let w, h, drops = [], groups = [], frame = 0, lastTime = 0, nextStrike = 0, strikeAt = 0;
   let wind = .28;
@@ -53,6 +54,16 @@
     }
     if(enabled) {
       context.clearRect(0,0,w,h);
+      if(snow){
+        for(let i=0;i<Math.min(drops.length,Math.max(90,w*h/3000));i++){
+          const d=drops[i], r=1+(i%9)*.23;
+          d.y+=elapsed*(16+13*r);d.x+=elapsed*(10+18*Math.sin(i+now/1400));
+          if(d.y>h+4){d.y=-4;d.x=rand(0,w);}
+          if(d.x>w+4)d.x=-4;
+          context.fillStyle='rgba(224,246,255,'+(.17+r*.16)+')';
+          context.beginPath();context.arc(d.x,d.y,r,0,Math.PI*2);context.fill();
+        }
+      }else{
       const gust = .245 + .085*Math.sin(now/2100) + .045*Math.cos(now/800);
       wind += (gust-wind) * elapsed;
       for(const layer of groups) {
@@ -71,6 +82,7 @@
         }
         context.stroke();
       }
+      }
     }
     if(!document.hidden && (enabled||lightning)) frame=requestAnimationFrame(animate);
   }
@@ -82,7 +94,7 @@
     if(!document.hidden && (enabled||lightning)) {lastTime=performance.now();frame=requestAnimationFrame(animate);}
   }
   window.weather = {
-    set(rain,flash) {enabled=rain;lightning=flash;sync();},
+    set(rain,flash,flakes=false) {snow=flakes;enabled=rain||snow;lightning=flash;sync();},
     media
   };
   window.addEventListener('resize',resize);

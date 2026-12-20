@@ -10,15 +10,16 @@
   <link rel="preload" href="/after-dark/assets/PixelifySans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/after-dark/assets/after-dark.png" as="image">
   <link rel="icon" type="image/svg+xml" href="/after-dark/assets/monogram.svg">
-  <link rel="stylesheet" href="/after-dark/style.css?v=viewer1">
-  <script src="/after-dark/profile.js?v=viewer1" defer></script>
-  <script src="/after-dark/weather.js" defer></script>
-  <script src="/after-dark/menu.js?v=viewer1" defer></script>
+  <link rel="stylesheet" href="/after-dark/style.css?v=world2">
+  <script src="/after-dark/profile.js?v=world2" defer></script>
+  <script src="/after-dark/weather.js?v=world2" defer></script>
+  <script src="/after-dark/menu.js?v=world2" defer></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
     <div class="exterior"></div>
     <div id="flash"></div>
+    <div class="mist"></div>
     <div class="veil"></div>
     <canvas id="rain"></canvas>
     <div class="vignette"></div>
@@ -26,11 +27,13 @@
   </div>
   <main>
     <section class="home" aria-label="Main menu">
+      <a class="recruit" href="/recruiter/">Recruiter mode ↗</a>
       <h1>Timothy's <span>Portfolio</span></h1>
       <div class="navigation">
         <nav aria-label="Portfolio">
           <button class="choice selected" data-page="work" data-hint="Explore my projects." type="button">My Work</button>
           <button class="choice" data-page="about" data-hint="Get to know me." type="button">About Me</button>
+          <button class="choice" data-page="skills" data-hint="Explore my technical skills." type="button">Skill Tree</button>
           <button class="choice" data-page="resume" data-hint="View my résumé." type="button">Résumé</button>
           <button class="choice" data-page="contact" data-hint="Get in touch." type="button">Contact</button>
           <button class="choice" data-page="settings" data-hint="Adjust the music and weather." type="button">Settings</button>
@@ -71,6 +74,7 @@
       </svg><span>Music Off</span>
     </button>
   </footer>
+  <audio id="ambience" preload="none" loop src="/after-dark/assets/rainfall.wav"></audio>
   <audio id="music" preload="auto" loop src="/after-dark/assets/after-dark.wav"></audio>
   <p id="notice" role="status" aria-live="polite"></p>
 </body>
