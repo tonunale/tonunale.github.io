@@ -26,27 +26,12 @@ export const chapters: Chapter[] = [
     id: 'projects',
     label: 'Projects',
     title: 'Selected Works',
-    body: 'Course and personal builds from the tonunale.github.io archive — open them from the Sites app on this computer.',
+    body: 'Open the Sites app to follow AgriCulture from my first proposal to the React edition.',
     projects: [
       {
-        name: 'Project 1 — Batman',
-        year: '3054',
-        blurb: 'Early static page (/1).',
-      },
-      {
         name: 'AgriCulture',
-        year: '3054',
-        blurb: 'Food-is-culture explorer across several iterations (/3–/4, /6–/7, /10).',
-      },
-      {
-        name: 'Activity 6 — Tic Tac Toe',
-        year: '3054',
-        blurb: 'Browser game (/8).',
-      },
-      {
-        name: 'Activity 7 — React Router',
-        year: '3054',
-        blurb: 'Routing exercise (/9).',
+        year: 'CSCI 3054',
+        blurb: 'A culinary atlas exploring how staple crops shape regional cuisines.',
       },
     ],
   },

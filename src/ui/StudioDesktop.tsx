@@ -175,7 +175,8 @@ function ProfileApp() {
 }
 
 function openPortfolioSite(href: string) {
-  window.open(href, '_blank', 'noopener,noreferrer')
+  const portfolio = window.frameElement?.id === 'project-frame' ? window.parent : window
+  portfolio.location.assign(href)
 }
 
 function SitesApp({
@@ -189,7 +190,7 @@ function SitesApp({
     <div className="studio-app">
       <h2>Portfolio Sites</h2>
       <p className="studio-muted">
-        Your previous GitHub Pages projects — click Open to visit each site.
+        Choose Open to view a project in My Work.
       </p>
       <div className="studio-sites-grid">
         {portfolioSites.map((site) => (

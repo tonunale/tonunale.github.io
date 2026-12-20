@@ -12,6 +12,7 @@ import { QUALITY } from './scene/quality'
 
 export default function App() {
   const flat = QUALITY.flatUi
+  const embedded = window.frameElement?.id === 'project-frame'
   const machine = usePlayerMachine({ startAtComputer: flat })
   const {
     phase,
@@ -22,7 +23,7 @@ export default function App() {
     timeOfDay,
     busy,
     setBusy,
-    useComputer,
+    useComputer: startComputer,
     leaveComputer,
     finishBoot,
     advanceBoot,
@@ -73,7 +74,7 @@ export default function App() {
   const enterComputer = () => {
     unlockAudio()
     sfx.seat()
-    useComputer()
+    startComputer()
   }
 
   const leave = () => {
@@ -83,7 +84,7 @@ export default function App() {
 
   return (
     <div
-      className={`app ${onMonitor ? 'app--monitor' : ''} ${flat ? 'app--flat' : ''} app--phase-${phase} ${busy ? 'app--busy' : ''}`}
+      className={`app ${embedded ? 'app--embedded' : ''} ${onMonitor ? 'app--monitor' : ''} ${flat ? 'app--flat' : ''} app--phase-${phase} ${busy ? 'app--busy' : ''}`}
     >
       {!flat && (
         <div className={`stage ${onMonitor ? 'stage--behind-crt' : ''}`}>
@@ -100,8 +101,8 @@ export default function App() {
 
       {!flat && <HudHint visible={phase === 'desk'} onInsert={enterComputer} />}
 
-      {/* Sky + music on desk; music controls stay available on the monitor too */}
-      {!flat && (
+      {/* Inside the viewer, the monitor's Music app keeps shortcuts clear. */}
+      {!flat && !(embedded && onMonitor) && (
         <DayCycleSlider
           value={timeOfDay}
           onChange={setTimeOfDay}

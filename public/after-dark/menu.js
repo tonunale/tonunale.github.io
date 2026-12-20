@@ -4,6 +4,19 @@
   const home=$('.home'), page=$('.page'), heading=$('#heading'), content=$('#pageContent');
   const choices=Array.from(document.querySelectorAll('.choice'));
   const back=$('#back'), returnButton=$('#return'), sound=$('#sound'), audio=$('#music');
+  const viewer=$('#project-view'), stage=$('#project-stage'), projectBack=$('#project-back');
+  const workRoute=item=>item.number?'#work/project-'+item.number:'#work/desk';
+  const projectRoutes=new Map(profile.projects.filter(item=>item.url).map(item=>[workRoute(item),item]));
+  let viewedItem=null;
+  // The interactive desk has its own player, including a Music app on the monitor.
+  function setViewedItem(item){
+    const leavingDesk=viewedItem?.url==='/desk/';
+    viewedItem=item;
+    const inDesk=item?.url==='/desk/';
+    $('footer').hidden=inDesk;
+    if(inDesk)audio.pause();
+    else if(leavingDesk && started && options.music)play();
+  }
   const optionsKey='after-dark:preferences:1';
   const defaults = () => ({volume:45, music:true, rain:!weather.media.matches, lightning:!weather.media.matches});
   let options=defaults();
@@ -32,7 +45,7 @@
   function link(text,url,cls='action',parent=content) {
     const a=node('a',text,cls,parent);
     a.href=url;
-    if(!url.startsWith('mailto:')) {a.target='_blank';a.rel='noopener noreferrer';}
+    if(!url.startsWith('#') && !url.startsWith('mailto:')) {a.target='_blank';a.rel='noopener noreferrer';}
     return a;
   }
   function updateSound() {
@@ -67,7 +80,7 @@
   }
   sound.addEventListener('click',toggleMusic);
   function startOnce(event){
-    if(started||sound.contains(event.target)||event.target.closest?.('#musicToggle'))return;
+    if(started||viewedItem?.url==='/desk/'||sound.contains(event.target)||event.target.closest?.('#musicToggle'))return;
     if(event.type==='keydown'&&!['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
     play();
   }
@@ -78,7 +91,7 @@
     else if(resumeAudio){resumeAudio=false;play();}
   });
   function affectWeather(){
-    weather.set(options.rain,options.lightning);
+    weather.set(screen!=='project'&&options.rain,screen!=='project'&&options.lightning);
     for(const key of ['rain','lightning']){
       const el=document.getElementById(key+'Toggle');if(!el)continue;
       el.setAttribute('aria-pressed',String(options[key]));
@@ -113,12 +126,11 @@
       const group=groups.get(item.group);
       const row=item.scene
         ? button('',()=>openScreen('scene'),'work-item scene-item',group)
-        : link('',item.url,'work-item',group);
+        : link('',workRoute(item),'work-item',group);
       if(item.number){
         const number=node('span',String(item.number).padStart(2,'0'),'work-number',row);
         number.setAttribute('aria-hidden','true');
-        const type=item.group==='Projects'?'Project':'Activity';
-        row.setAttribute('aria-label',type+' '+item.number+' · '+item.title);
+        row.setAttribute('aria-label','Project '+item.number+' · '+item.title);
       }
       node('span',item.title,'work-title',row);
       row.setAttribute('aria-description',item.description);
@@ -131,6 +143,43 @@
       row.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')highlight();});
       if(!detail.textContent)highlight();
     }
+  }
+  function openProject(item){
+    setViewedItem(item);
+    screen='project';
+    document.body.dataset.screen=screen;
+    home.hidden=page.hidden=returnButton.hidden=true;
+    viewer.hidden=false;
+    showSceneTools();
+    affectWeather();
+    document.title=item.title+" · Timothy's Portfolio";
+    $('#project-title').textContent=item.title;
+    const frame=document.createElement('iframe');
+    frame.id='project-frame';
+    frame.title=item.title;
+    frame.src=item.url;
+    frame.addEventListener('load',()=>{
+      const doc=frame.contentDocument;
+      if(!doc || !frame.isConnected)return;
+      if(doc.location.pathname==='/'||doc.location.pathname==='/index.html'){
+        goBack();
+        return;
+      }
+      // Keep internal project navigation, but use one portfolio return control.
+      if(item.number){
+        const style=doc.createElement('style');
+        style.textContent='a.back-button[href="../index.html"],a.back-button[href="../"]{display:none!important}';
+        doc.head.append(style);
+        doc.addEventListener('keydown',event=>{
+          if(event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open],details[open]'))return;
+          if(event.target.closest?.('input,textarea,select,[contenteditable]'))return;
+          event.preventDefault();
+          goBack();
+        });
+      }
+    });
+    stage.replaceChildren(frame);
+    projectBack.focus({preventScroll:true});
   }
   function renderAbout(){
     profile.about.forEach(text=>node('p',text));
@@ -193,8 +242,14 @@
     if(screen==='scene')hideTimer=setTimeout(()=>document.body.classList.add('quiet'),3400);
   }
   function openScreen(next,keyboard=false){
-    const fromScene=screen==='scene';
+    const fromScene=screen==='scene',previous=viewedItem;
     screen=next;
+    if(previous){
+      viewer.hidden=true;
+      stage.replaceChildren();
+      setViewedItem(null);
+      affectWeather();
+    }
     if(screen==='work' && location.hash!=='#work')history.replaceState(null,'','#work');
     if(screen!=='work' && screen!=='scene' && location.hash==='#work'){
       history.replaceState(null,'',location.pathname+location.search);
@@ -212,10 +267,15 @@
     heading.textContent=choices[active].textContent;
     const render={work:renderWork,about:renderAbout,resume:renderResume,contact:renderContact,settings:renderSettings};
     render[screen]();page.scrollTop=0;
-    if(fromScene && screen==='work')content.querySelector('.scene-item').focus();
+    if(previous && screen==='work')content.querySelector('a[href="'+workRoute(previous)+'"]').focus();
+    else if(fromScene && screen==='work')content.querySelector('.scene-item').focus();
     else heading.focus({preventScroll:true});
   }
-  function goBack(){if(screen!=='home')openScreen(screen==='scene'?'work':'home',true);}
+  function goBack(){
+    if(screen==='home')return;
+    openScreen(screen==='scene'||screen==='project'?'work':'home',true);
+  }
+  projectBack.addEventListener('click',goBack);
   returnButton.addEventListener('click',goBack);back.addEventListener('click',goBack);
   document.addEventListener('pointermove',()=>{if(screen==='scene')showSceneTools();});
   document.addEventListener('pointerdown',()=>{if(screen==='scene')showSceneTools();});
@@ -229,12 +289,13 @@
       const at=rows.indexOf(content.querySelector('.selected'));
       const offset=key==='ArrowRight'?1:-1;
       const stacked=!rows[split]||rows[split].offsetLeft===rows[0].offsetLeft;
-      const next=stacked?at+offset:(at<split?at+split:at-split);
+      const next=stacked?at+offset:(at<split?Math.min(at+split,rows.length-1):at-split);
       event.preventDefault();
       rows[(next+rows.length)%rows.length].focus();
       return;
     }
-    if(key.toLowerCase()==='m'&&!event.repeat){event.preventDefault();toggleMusic();return;}
+    if(key.toLowerCase()==='m'&&!event.repeat&&viewedItem?.url!=='/desk/'){event.preventDefault();toggleMusic();return;}
+    if(screen==='project')return;
     if(screen==='scene'){showSceneTools();if(key==='Enter'&&event.target!==sound){event.preventDefault();goBack();}return;}
     const up=key==='ArrowUp',down=key==='ArrowDown';
     if(screen==='home'){
@@ -259,10 +320,13 @@
       }
     }
   });
+  function followRoute(){
+    const item=projectRoutes.get(location.hash);
+    if(item)openProject(item);
+    else if(location.hash==='#work'||location.hash.startsWith('#work/'))openScreen('work');
+    else if(screen==='work'||screen==='scene'||screen==='project')openScreen('home');
+  }
   affectWeather();updateSound();select(0);
-  if(location.hash==='#work')openScreen('work');
-  window.addEventListener('hashchange',()=>{
-    if(location.hash==='#work')openScreen('work');
-    else if(screen==='work'||screen==='scene')openScreen('home');
-  });
+  window.addEventListener('hashchange',followRoute);
+  followRoute();
 })();

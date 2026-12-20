@@ -42,6 +42,10 @@ button {
   height: 100%;
 }
 
+.app--embedded {
+  overflow: clip;
+}
+
 .stage {
   position: absolute;
   inset: 0;
