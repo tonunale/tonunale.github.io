@@ -1,19 +1,67 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Timothy's Portfolio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600&family=Share+Tech+Mono&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080e10">
+  <title>Timothy's Portfolio</title>
+  <meta name="description" content="Explore Timothy’s work, background, résumé, and contact information in a rain-soaked, interactive portfolio.">
+  <link rel="preload" href="/after-dark/assets/UnifrakturCook.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/after-dark/assets/PixelifySans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/after-dark/assets/after-dark.png" as="image">
+  <link rel="icon" type="image/svg+xml" href="/after-dark/assets/monogram.svg">
+  <link rel="stylesheet" href="/after-dark/style.css">
+  <script src="/after-dark/profile.js" defer></script>
+  <script src="/after-dark/weather.js" defer></script>
+  <script src="/after-dark/menu.js" defer></script>
+</head>
+<body>
+  <div class="world" aria-hidden="true">
+    <div class="exterior"></div>
+    <div id="flash"></div>
+    <div class="veil"></div>
+    <canvas id="rain"></canvas>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+  <main>
+    <section class="home" aria-label="Main menu">
+      <h1>Timothy's <span>Portfolio</span></h1>
+      <div class="navigation">
+        <nav aria-label="Portfolio">
+          <button class="choice selected" data-page="work" data-hint="Explore my projects." type="button">My Work</button>
+          <button class="choice" data-page="about" data-hint="Get to know me." type="button">About Me</button>
+          <button class="choice" data-page="resume" data-hint="View my résumé." type="button">Résumé</button>
+          <button class="choice" data-page="contact" data-hint="Get in touch." type="button">Contact</button>
+          <button class="choice" data-page="settings" data-hint="Adjust the music and weather." type="button">Settings</button>
+        </nav>
+        <p id="hint">Explore my projects.</p>
+      </div>
+    </section>
+    <section class="page" aria-labelledby="heading" hidden>
+      <div class="inside">
+        <h2 id="heading" tabindex="-1"></h2>
+        <div id="pageContent"></div>
+        <button type="button" class="back" id="back">Back to menu</button>
+      </div>
+    </section>
+    <button type="button" class="return" id="return" hidden>Return to My Work</button>
+  </main>
+  <footer>
+    <div class="legend" aria-hidden="true">
+      <span class="tip" id="navTip"><span class="keys"><kbd><svg viewBox="0 0 11 13"><path d="M4 0h3v2h2v2h2v2H8V5H7v8H4V5H3v1H0V4h2V2h2z"/></svg></kbd><kbd><svg viewBox="0 0 11 13"><path d="M4 13h3v-2h2V9h2V7H8v1H7V0H4v8H3V7H0v2h2v2h2z"/></svg></kbd></span> Navigate</span>
+      <span class="tip" id="enterTip"><kbd>Enter</kbd> Select</span>
+      <span class="tip"><kbd>Esc</kbd> Back</span>
+    </div>
+    <button type="button" id="sound" aria-pressed="false" aria-label="Play music">
+      <svg viewBox="0 0 24 20" width="24" height="20" aria-hidden="true">
+        <path d="M1 7h4V5h3V3h2V1h2v18h-2v-2H8v-2H5v-2H1z"/>
+        <path class="cross" d="M14 5h2v2h-2zM22 5h2v2h-2zM16 7h2v2h-2zM20 7h2v2h-2zM18 9h2v2h-2zM16 11h2v2h-2zM20 11h2v2h-2zM14 13h2v2h-2zM22 13h2v2h-2z"/>
+        <path class="waves" d="M15 6h2v2h2v4h-2v2h-2v-2h2V8h-2zm3-4h2v2h2v3h2v6h-2v3h-2v2h-2v-2h2v-3h2V7h-2V4h-2z"/>
+      </svg><span>Music Off</span>
+    </button>
+  </footer>
+  <audio id="music" preload="auto" loop src="/after-dark/assets/after-dark.wav"></audio>
+  <p id="notice" role="status" aria-live="polite"></p>
+</body>
 </html>
