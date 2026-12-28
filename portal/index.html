@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sign in · Tonport Creator Studio</title>
+<link rel="icon" href="./favicon.svg">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fdfefd;--ink:#151e23;--muted:#59666f;--soft:#728087;--line:#dfe6e6;--main:#08775d;--btn:#087558;--hover:#045f49;--hint:#e1f6ed;color-scheme:light}
+:root.dark{--bg:#101819;--ink:#f3faf7;--muted:#b0bebc;--soft:#9aabaa;--line:#314443;--main:#68e9ba;--btn:#067e60;--hover:#008767;--hint:#1b3831;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);margin:0;min-height:100svh;display:grid;grid-template-columns:48% 52%;font:16px/1.55 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{display:grid;grid-template-rows:auto 1fr auto;padding:clamp(25px,4.3vw,70px) clamp(30px,5.2vw,95px) clamp(22px,3.4vw,56px)}
+header,footer,.logo,.signin,.safe,.theme{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+.logo{gap:12px;font-size:27px;font-weight:730;letter-spacing:-1.3px}
+.logo img{width:41px}
+.theme{justify-content:center;background:none;color:var(--muted);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);cursor:pointer}
+.theme:hover{color:var(--main);background:var(--hint)}
+.theme .sun,.dark .theme .moon{display:none}.dark .theme .sun{display:block}
+section{align-self:center;justify-self:center;max-width:405px;width:100%;padding:48px 0 68px}
+h1{font-size:clamp(40px,3.55vw,60px);letter-spacing:-.055em;font-weight:665;line-height:1.1;margin:0 0 18px}
+h1 em{color:var(--main);font-style:normal}
+p{color:var(--muted);font-size:17px;line-height:1.6;margin:0 0 34px;letter-spacing:-.2px}
+.signin{justify-content:center;gap:11px;border-radius:12px;padding:16px 20px;min-height:56px;position:relative;background:var(--btn);color:#fff;font-size:16px;font-weight:590;text-decoration:none;box-shadow:0 2px 3px #00312614;transition:background .2s}
+.signin:hover{background:var(--hover)}.signin svg{flex-shrink:0}.signin .arrow{position:absolute;right:20px;transition:transform .2s}.signin:hover .arrow{transform:translateX(3px)}
+:focus-visible{outline:3px solid var(--main);outline-offset:5px}
+.safe{justify-content:center;color:var(--muted);gap:7px;margin-top:20px;font-size:13px}
+.safe svg{color:var(--main)}
+footer{font-size:13px;color:var(--soft)}
+figure{margin:16px 16px 16px 0;overflow:hidden;position:relative;isolation:isolate;border-radius:26px;background:radial-gradient(ellipse at 64% 30%,#115146 0,#063932 21%,#042623 40%,#021a19 68%,#011514)}
+canvas{position:absolute;inset:0;height:100%;width:100%}
+figure:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ccfffc09 1px,transparent 1px),linear-gradient(#ccfffc09 1px,transparent 1px);background-size:76px 76px;mask-image:linear-gradient(0deg,transparent,#000 24%,#000 70%,transparent)}
+figcaption{position:absolute;bottom:6.3%;left:8%;display:flex;align-items:center;gap:12px;color:#eefff7ed;font-size:14px;font-weight:540;letter-spacing:.015em}
+figcaption svg{color:#8efecf}
+@media(max-width:1080px){body{grid-template-columns:52% 48%}main{padding-inline:4vw}section{max-width:355px}p{font-size:16px}}
+@media(max-width:760px){
+body{display:flex;flex-direction:column}main{flex:1;padding:25px 7vw 21px;display:contents}
+header{order:0;padding:22px 6vw}.logo{font-size:23px;gap:10px}.logo img{width:35px}
+figure{order:1;height:clamp(145px,30svh,300px);margin:0 5vw;border-radius:19px}
+section{order:2;max-width:435px;flex:1;display:flex;flex-direction:column;justify-content:center;padding:42px 6vw;width:100%;max-width:500px}
+footer{order:3;padding:18px 6vw 22px;justify-content:center}
+h1{font-size:clamp(34px,8.9vw,46px);margin-bottom:12px}p{margin-bottom:26px}
+figcaption{font-size:12px;bottom:9%;left:6%;gap:7px}figcaption svg{width:18px}.safe{font-size:13px}.signin{padding:14px 12px;min-height:53px}.signin .arrow{right:14px}
+}
+@media(max-width:360px){.signin .arrow{display:none}.safe{font-size:12px}}
+</style>
+<script src="./studio.js" defer></script>
+</head>
+<body>
+<main>
+<header><div class="logo"><img src="./favicon.svg" width="41" alt="">Tonport</div>
+<button class="theme" hidden aria-label="Toggle theme" title="Toggle theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="moon" d="M20.8 13.6A9 9 0 0 1 10.4 3.2 9 9 0 1 0 20.8 13.6Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button></header>
+<section>
+<h1>Welcome back<em>.</em></h1>
+<p>Sign in to manage your projects, plan content, and track performance across platforms.</p>
+<a class="signin" href="https://tonport-studio.ozzy-7386.chatgpt.site/" target="_top" rel="noreferrer">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+Sign in with ChatGPT
+<svg class="arrow" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+<div class="safe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M12 2 4 5.4v6.2c0 5 4 8.6 8 10.4 4-1.8 8-5.4 8-10.4V5.4Z"/><path d="m9 12 2 2 4-4"/></svg>Private workspace · Authorized members only</div>
+</section>
+<footer>© 2026 Tonport</footer>
+</main>
+<figure aria-label="Tonport Creator Studio"><canvas aria-hidden="true"></canvas><figcaption><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14v4m5-10v10m5-6v6m5-14v14"/></svg>Creator Studio</figcaption></figure>
+</body>
+</html>
